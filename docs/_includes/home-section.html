@@ -1,34 +1,47 @@
 {%- comment -%}
-  One language's section of the home page. Its labels come from the language's
-  entry in _data/languages.yml (home.*), its list is that language's posts.
-  A language without an entry still gets a heading and its posts.
+  One language's section of the home page: the newest digest first, then
+  every digest grouped by month. Labels come from the language's entry in
+  _data/languages.yml (home.*). Every digest keeps a link to its own page.
 {%- endcomment -%}
 {%- assign meta = include.meta -%}
 {%- assign fallback_name = include.code | upcase -%}
 {%- assign name = meta.name | default: fallback_name -%}
 {%- assign dir = meta.dir | default: "ltr" -%}
-<div id="lang-{{ include.code }}" class="lang-section" lang="{{ include.code }}" dir="{{ dir }}" markdown="1"
+{%- assign korean = false -%}{%- if include.code == "ko" -%}{%- assign korean = true -%}{%- endif -%}
+{%- assign weekdays = "일,월,화,수,목,금,토" | split: "," -%}
+<section id="lang-{{ include.code }}" class="lang-section" lang="{{ include.code }}" dir="{{ dir }}"
      data-name="{{ name | escape }}" data-switcher="{{ meta.switcher | default: 'Language' | escape }}">
 
-{% if meta -%}
-{{ meta.home.intro }}
+  <h1 class="sr-only">{{ meta.home.digest | default: name }}</h1>
 
-## {{ meta.home.docs }}
+  {%- assign latest = include.posts | first %}
+  {%- if latest %}
+    {%- assign summary = latest.excerpt | strip_html | strip | newline_to_br | split: "<br />" | first | strip %}
+  <a class="latest" href="{{ latest.url | relative_url }}">
+    <span class="latest-label">{% if korean %}최신 브리핑{% else %}Latest{% endif %}</span>
+    <span class="latest-date">{% if korean %}{% assign wd = latest.date | date: "%w" | plus: 0 %}{{ latest.date | date: "%-m월 %-d일" }} {{ weekdays[wd] }}요일{% else %}{{ latest.date | date: "%Y-%m-%d" }}{% endif %}</span>
+    {%- if summary != "" %}<span class="latest-summary">{{ summary }}</span>{% endif %}
+    <span class="latest-action">{% if korean %}읽기{% else %}Read{% endif %} <span aria-hidden="true">→</span></span>
+  </a>
+  {%- endif %}
 
-{% for link in meta.home.links -%}
-- [{{ link.title }}]({{ link.url | relative_url }}) — {{ link.note }}
-{% endfor %}
-
-## {{ meta.home.digest }}{% if meta.feed %} <a class="rss-icon" href="{{ meta.feed | relative_url }}" aria-label="{{ meta.home.subscribe }}">{% include rss-icon.html %}</a>{% endif %}
-{% else -%}
-## {{ name }}
-{% endif %}
-<ul>
-{%- for post in include.posts limit:20 %}
-  <li><a href="{{ post.url | relative_url }}">{{ post.date | date: "%Y-%m-%d" }}</a></li>
-{%- else %}
-  <li><em>{{ meta.home.empty | default: "—" }}</em></li>
-{%- endfor %}
-</ul>
-
-</div>
+  <section id="archive" class="archive" aria-labelledby="archive-title-{{ include.code }}">
+    <h2 id="archive-title-{{ include.code }}" class="section-title">{{ meta.home.digest | default: name }}</h2>
+    {%- assign months = include.posts | group_by_exp: "post", "post.date | date: '%Y-%m'" %}
+    {%- for month in months %}
+      {%- assign first_post = month.items | first %}
+    <h3 class="month-title">{% if korean %}{{ first_post.date | date: "%Y년 %-m월" }}{% else %}{{ month.name }}{% endif %}</h3>
+    <ul class="date-list">
+      {%- for post in month.items %}
+        {%- assign wd = post.date | date: "%w" | plus: 0 %}
+      <li><a href="{{ post.url | relative_url }}"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: "%Y-%m-%d" }}</time>{% if korean %}<span class="weekday">{{ weekdays[wd] }}</span>{% endif %}</a></li>
+      {%- endfor %}
+    </ul>
+    {%- else %}
+    <div class="empty">
+      <p class="empty-title">{{ meta.home.empty | default: "—" }}</p>
+      {%- if korean %}<p>매일 오전 8시쯤 첫 브리핑이 올라와요.</p>{% endif %}
+    </div>
+    {%- endfor %}
+  </section>
+</section>
