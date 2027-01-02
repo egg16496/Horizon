@@ -1,6 +1,6 @@
-theme: jekyll-theme-cayman
-title: Horizon Daily
-description: AI-curated daily digest of tech and research news
+title: Horizon
+lang: ko
+description: AI가 골라 정리한 데일리 기술 브리핑
 baseurl: "/Horizon" # the subpath of your site, e.g. /blog
 url: "https://egg16496.github.io" # the base hostname & protocol for your site, e.g. http://example.com
 

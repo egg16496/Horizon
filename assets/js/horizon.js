@@ -104,7 +104,9 @@
     box.insertAdjacentHTML('beforeend',
       '<svg class="lang-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
         '<path d="M6 9l6 6 6-6"/></svg>');
-    document.body.insertBefore(box, document.body.firstChild);
+    var actions = document.querySelector('.header-actions');
+    if (actions) actions.insertBefore(box, actions.firstChild);
+    else document.body.insertBefore(box, document.body.firstChild);
 
     function apply(code) {
       var choice = find(code) || choices[0];
@@ -134,7 +136,36 @@
     }
   }
 
+  /** The header button switches between light and dark; the choice is kept per browser. */
+  function setupThemeToggle() {
+    var button = document.querySelector('.theme-toggle');
+    if (!button) return;
+    var root = document.documentElement;
+    var media = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
+
+    function current() {
+      var chosen = root.getAttribute('data-theme');
+      if (chosen === 'light' || chosen === 'dark') return chosen;
+      return media && media.matches ? 'dark' : 'light';
+    }
+
+    function label() {
+      button.setAttribute('aria-label', current() === 'dark' ? '라이트 모드로 전환' : '다크 모드로 전환');
+      button.title = button.getAttribute('aria-label');
+    }
+
+    button.addEventListener('click', function () {
+      var next = current() === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      try { localStorage.setItem('horizon-theme', next); } catch (e) { /* noop */ }
+      label();
+    });
+    if (media && media.addEventListener) media.addEventListener('change', label);
+    label();
+  }
+
   document.addEventListener('DOMContentLoaded', function () {
+    setupThemeToggle();
     processScoreBadges();
     styleLegacyDigest();
     setupLanguageSwitcher();
