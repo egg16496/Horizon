@@ -159,7 +159,7 @@ a:hover { text-decoration-color: var(--ink); }
 .lang-section.hidden { display: none; }
 
 /* --- Main --- */
-main { padding-top: 2.5rem; padding-bottom: 4rem; min-height: 60vh; }
+main.container { padding-top: 2.5rem; padding-bottom: 4rem; min-height: 60vh; }
 
 .page-title {
   margin: 0.25rem 0 2rem;
